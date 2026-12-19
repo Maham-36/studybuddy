@@ -1,3 +1,4 @@
+import useToday from '../useToday'
 import {
   BarChart3,
   CheckCircle2,
@@ -79,8 +80,9 @@ function Progress() {
   const totalMinutes = totalStudyMinutes % 60;
 
   // Current week: Monday -> Sunday
+  const localDay = useToday()
   const weekDays = useMemo(() => {
-    const today = new Date();
+    const today = new Date(localDay+'T00:00');
     const currentDay = today.getDay();
 
     const mondayOffset =
@@ -96,7 +98,7 @@ function Progress() {
 
       return date;
     });
-  }, []);
+  }, [localDay]);
 
   // Build weekly activity from real study sessions
   const weeklyHours = useMemo(() => {
@@ -172,7 +174,7 @@ function Progress() {
     );
 
     let streak = 0;
-    const today = new Date();
+    const today = new Date(localDay+'T00:00');
 
     for (let index = 0; index < 365; index += 1) {
       const date = new Date(today);
@@ -188,7 +190,7 @@ function Progress() {
     }
 
     return streak;
-  }, [sessions]);
+  }, [sessions,localDay]);
 
   // Subject selected by the user
   const selectedSubject = subjects.find(

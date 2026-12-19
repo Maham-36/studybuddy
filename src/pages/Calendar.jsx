@@ -1,3 +1,4 @@
+import useToday,{shift,dateKey} from '../useToday'
 import {
   ChevronLeft,
   ChevronRight,
@@ -6,47 +7,27 @@ import {
 } from 'lucide-react';
 import { useEffect,useState } from 'react';
 function Calendar() {
-  const [selectedDay, setSelectedDay] = useState(3);
+  const today = useToday()
+  const [chosen, choose] = useState(null)
+  const selectedDay = chosen || today
+  const selected = new Date(selectedDay+'T12:00')
+  const monday = shift(selected,-((selected.getDay()+6)%7))
+  const days = Array.from({length:7},(_,i)=>shift(monday,i))
+  const select = key => choose(key===today ? null : key)
 const [showAddEvent, setShowAddEvent] = useState(false);
 const [newEvent, setNewEvent] = useState({
   time: '',
   title: '',
   type: 'Study',
 });
-  const days = [
-    { day: 31, month: 'Aug' },
-    { day: 1, month: 'Sep' },
-    { day: 2, month: 'Sep' },
-    { day: 3, month: 'Sep' },
-    { day: 4, month: 'Sep' },
-    { day: 5, month: 'Sep' },
-    { day: 6, month: 'Sep' },
-  ];
-
-  const defaultEvents = [
-  {
-    time: '10:00',
-    title: 'Advanced DBMS',
-    type: 'Study',
-  },
-  {
-    time: '13:00',
-    title: 'Operating Systems',
-    type: 'Study',
-  },
-  {
-    time: '16:00',
-    title: 'Practice SQL queries',
-    type: 'Task',
-  },
-];
 const [events, setEvents] = useState(() => {
   const savedEvents = localStorage.getItem('studybuddy-events');
-    return savedEvents ? JSON.parse(savedEvents) : defaultEvents;
+    return savedEvents ? JSON.parse(savedEvents) : [];
 });
 useEffect(() => {
   localStorage.setItem('studybuddy-events', JSON.stringify(events));
 }, [events]);
+const daily = events.filter(e=>e.date===selectedDay).sort((a,b)=>a.time.localeCompare(b.time))
 const addEvent = () => {
   if (!newEvent.title.trim() || !newEvent.time) return;
 
@@ -54,6 +35,7 @@ const addEvent = () => {
     ...current,
     {
       ...newEvent,
+      date: selectedDay,
       title: newEvent.title.trim(),
     },
   ]);
@@ -126,16 +108,16 @@ const addEvent = () => {
 
         <div className="calendar-top">
           <div>
-            <h2>September 2026</h2>
-            <span>Week 36</span>
+            <h2>{selected.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h2>
+            <input aria-label="Choose date" type="date" value={selectedDay} onChange={e=>select(e.target.value || today)} />
           </div>
 
           <div className="calendar-arrows">
-            <button>
+            <button aria-label="Previous week" onClick={()=>select(dateKey(shift(selected,-7)))}>
               <ChevronLeft size={16} />
             </button>
 
-            <button>
+            <button style={{width:54}} onClick={()=>choose(null)}>Today</button><button aria-label="Next week" onClick={()=>select(dateKey(shift(selected,7)))}>
               <ChevronRight size={16} />
             </button>
           </div>
@@ -144,16 +126,16 @@ const addEvent = () => {
         <div className="calendar-days">
           {days.map((item) => (
             <button
-              key={`${item.month}-${item.day}`}
+              key={dateKey(item)}
               className={
-                selectedDay === item.day
+                selectedDay === dateKey(item)
                   ? 'calendar-day active'
                   : 'calendar-day'
               }
-              onClick={() => setSelectedDay(item.day)}
+              onClick={() => select(dateKey(item))}
             >
-              <span>{item.month}</span>
-              <strong>{item.day}</strong>
+              <span>{item.toLocaleDateString(undefined,{weekday:'short'})}</span>
+              <strong>{item.getDate()}</strong>
             </button>
           ))}
         </div>
@@ -164,19 +146,20 @@ const addEvent = () => {
 
         <div className="schedule-heading">
           <div>
-            <span className="page-eyebrow">TODAY</span>
-            <h2>September {selectedDay}</h2>
+            <span className="page-eyebrow">{selectedDay===today?'TODAY':'SCHEDULE'}</span>
+            <h2>{selected.toLocaleDateString(undefined,{month:'long',day:'numeric'})}</h2>
           </div>
 
           <span className="schedule-count">
-            {events.length} events
+            {daily.length} events
           </span>
         </div>
 
         <div className="schedule-list">
 
-          {events.map((event) => (
-            <div className="schedule-item" key={event.title}>
+          {!daily.length && <p>No events planned for this day.</p>}
+          {daily.map((event,i) => (
+            <div className="schedule-item" key={i}>
 
               <div className="schedule-time">
                 <Clock3 size={13} />
@@ -196,6 +179,7 @@ const addEvent = () => {
         </div>
 
       </section>
+    {events.some(e=>!e.date) && <details><summary>Previous undated events</summary>{events.filter(e=>!e.date).map((e,i)=><p key={i}>{e.time} · {e.title} <button onClick={()=>setEvents(events.map(x=>x===e?{...x,date:selectedDay}:x))}>Move to {selectedDay}</button></p>)}</details>}
     </main>
   );
 }

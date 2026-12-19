@@ -6,10 +6,10 @@ import {
   Home,
   Leaf,
   MessageCircleHeart,
-  Settings,
+  Settings, Ellipsis,
   Sparkles,
 } from 'lucide-react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 
 const navigation = [
@@ -45,44 +45,30 @@ function Sidebar() {
   const displayName = userName.trim() || 'friend';
   const initial = displayName.charAt(0).toUpperCase();
 
+  const [open,setOpen]=useState(false)
+  const {pathname}=useLocation()
+  const main=[navigation[0],navigation[1],navigation[7],navigation[4]]
+  const extra=[navigation[2],navigation[3],navigation[5],navigation[6],{path:'/settings',label:'Settings',icon:Settings}]
+  function link({path,label,icon:Icon}){
+    return <NavLink key={path} to={path} className="floating-nav-item" onClick={()=>setOpen(false)}>
+      <Icon size={18}/><span>{label}</span>
+    </NavLink>
+  }
+  useEffect(()=>{
+    const close=e=>{if(e.key==='Escape'||(e.type==='pointerdown'&&!e.target.closest('.floating-nav'))) setOpen(false)}
+    document.addEventListener('pointerdown',close)
+    document.addEventListener('keydown',close)
+    return ()=>{document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',close)}
+  },[])
   return (
     <aside className="floating-sidebar">
-
-      <div className="sidebar-brand">
-        <div className="brand-mark">
-          <Sparkles size={16} />
-        </div>
-
-        <span>StudyBuddy</span>
-      </div>
-
+      <div className="sidebar-brand"><div className="brand-mark"><Sparkles size={16}/></div>StudyBuddy</div>
       <nav className="floating-nav">
-
-        {navigation.map(({ label, icon: Icon, path }) => (
-          <NavLink
-            key={label}
-            to={path}
-            className={({ isActive }) =>
-              `floating-nav-item ${isActive ? 'active' : ''}`
-            }
-          >
-            <Icon size={17} />
-            <span>{label}</span>
-          </NavLink>
-        ))}
-
+        {main.map(link)}
+        <button className={'floating-nav-item '+(extra.some(i=>pathname.startsWith(i.path))?'active':'')} aria-expanded={open} onClick={()=>setOpen(!open)}><Ellipsis size={18}/><span>More</span></button>
+        {open && <div className="more-links">{extra.map(link)}</div>}
       </nav>
-
       <div className="sidebar-bottom">
-
-        <NavLink
-          to="/settings"
-          className="floating-nav-item"
-        >
-          <Settings size={17} />
-          <span>Settings</span>
-        </NavLink>
-
         <div className="mini-profile">
           <div className="profile-avatar">
             {initial}

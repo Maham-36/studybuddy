@@ -1,8 +1,8 @@
+import RoomTools from '../components/RoomTools'
 import {
   ArrowLeft,
   Check,
   ChevronDown,
-  Clock3,
   Maximize2,
   Pause,
   Play,
@@ -18,7 +18,7 @@ import {useNavigate} from 'react-router-dom';
 import {studyRooms} from '../data/studyRooms.js';
 
 
-function StudySpace() {
+export default function StudySpace() {
     const [subjects, setSubjects] = useState(() => {
   const saved = localStorage.getItem('studybuddy-subjects');
 
@@ -680,28 +680,8 @@ const[newTask, setNewTask] = useState('');
             BOTTOM BAR
         ================================= */}
 
-        <div className="study-bottom">
-
-          <div className="bottom-pill">
-
-            <Clock3 size={15} />
-
-            <span>Session 01</span>
-
-            <div className="bottom-divider" />
-
-            <span>
-              {isRunning ? 'Focusing...' : 'Ready'}
-            </span>
-
-          </div>
-
-        </div>
-
+        <RoomTools room={activeRoom?.name} subject={selectedSubject?.name}/>
       </div>
-
     </main>
   );
 }
-
-export default StudySpace;
