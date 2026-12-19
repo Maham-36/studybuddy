@@ -1,3 +1,4 @@
+import useToday,{shift} from '../useToday'
 import {
   ArrowRight,
   BookOpen,
@@ -53,6 +54,8 @@ const SANCTUARY_TEASER_IMAGE =
   'https://images.unsplash.com/photo-1466781783364-36c955e42a7f?auto=format&fit=crop&w=1200&q=80';
 
 function Home() {
+  const today = new Date(useToday()+'T00:00')
+  const monday = shift(today,-((today.getDay()+6)%7))
       const [twoMinuteMode, setTwoMinuteMode] = useState(false);
   const [timeLeft, setTimeLeft] = useState(120);
   const [starterFinished, setStarterFinished] = useState(false);
@@ -62,6 +65,9 @@ function Home() {
 const [selectedSubjectId, setSelectedSubjectId] = useState('');
 const [tasks, setTasks] = useState([]);
 const [sessions, setSessions] = useState([]);
+const week = sessions.filter(s=>new Date(s.completedAt)>=monday && new Date(s.completedAt)<shift(today,1))
+const minutes = week.reduce((sum,s)=>sum+Number(s.durationMinutes||0),0)
+const days = new Set(week.map(s=>new Date(s.completedAt).toDateString())).size
 useEffect(() => {
   const saved = localStorage.getItem('studybuddy-subjects');
 
@@ -166,6 +172,7 @@ localStorage.setItem(
   'studybuddy-sessions',
   JSON.stringify([...sessions, newSession])
 );
+setSessions([...sessions,newSession]);
 
   if (!saved || !selectedSubjectId) {
     return;
@@ -218,7 +225,7 @@ localStorage.setItem(
             animate={{ opacity: 1, y: 0 }}
           >
             <Sparkles size={13} />
-            YOUR LITTLE CORNER OF THE WORLD
+            STUDYBUDDY  /  YOUR VIRTUAL STUDY SPACE
           </motion.div>
 
           <motion.h1
@@ -226,9 +233,9 @@ localStorage.setItem(
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
           >
-            Good evening.
+            Find your focus.
             <br />
-            <span>Let's make tonight count.</span>
+            <span>Learn with AI.</span>
           </motion.h1>
 
           <motion.p
@@ -236,9 +243,9 @@ localStorage.setItem(
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
           >
-            No perfect routine required.
+            Pick a cozy room, choose calming sounds and start a focus timer.
             <br />
-            Just start somewhere.
+            Ask Buddy to explain a tricky topic or quiz you as you go.
           </motion.p>
 
           <motion.div
@@ -249,21 +256,22 @@ localStorage.setItem(
           >
             <Link to="/study-space" className="hero-primary">
               <Play size={14} fill="currentColor" />
-              Enter my study world
+              Choose a room
             </Link>
 
+            <Link to="/ai-buddy" className="hero-secondary"><Brain size={16}/> Ask AI Buddy</Link>
             <button className="hero-secondary" onClick={startQuickFocus}>
               <Timer size={14} />
-              Start a quick focus
+              Quick focus
             </button>
           </motion.div>
 
         </div>
 
         <div className="hero-note">
-          <span>7 day streak</span>
+          <span>{today.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</span>
           <span>·</span>
-          <span>68% this week</span>
+          <span>{minutes} min this week</span>
         </div>
 
       </section>
@@ -371,11 +379,11 @@ localStorage.setItem(
 
           <div>
             <span>JUST A LITTLE LOOK</span>
-            <h2>Your day, so far.</h2>
+            <h2>Your week, so far.</h2>
           </div>
 
           <div className="today-streak">
-            <strong>7</strong>
+            <strong>{days}</strong>
             <span>days<br />showing up</span>
           </div>
 
@@ -387,7 +395,7 @@ localStorage.setItem(
           <div className="today-stat">
             <Timer size={17} />
             <div>
-              <strong>1h 42m</strong>
+              <strong>{minutes} min</strong>
               <span>focused this week</span>
             </div>
           </div>
@@ -395,7 +403,7 @@ localStorage.setItem(
           <div className="today-stat">
             <Sparkles size={17} />
             <div>
-              <strong>3</strong>
+              <strong>{tasks.filter(t=>!t.completed).length}</strong>
               <span>things waiting</span>
             </div>
           </div>
@@ -403,8 +411,8 @@ localStorage.setItem(
           <div className="today-stat">
             <Leaf size={17} />
             <div>
-              <strong>68%</strong>
-              <span>weekly progress</span>
+              <strong>{week.length}</strong>
+              <span>focus sessions</span>
             </div>
           </div>
 

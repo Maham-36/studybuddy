@@ -1,5 +1,5 @@
 import { Bot, Send, Sparkles, User } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const EXPLAIN_STYLES = [
   'Very simple language',
@@ -20,7 +20,7 @@ const MODES = [
   { id: 'two-minute', label: '2 minutes' },
 ];
 
-function AIStudyBuddy() {
+function AIStudyBuddy({room,subject}) {
   const [subjects, setSubjects] = useState([]);
   const [selectedSubjectId, setSelectedSubjectId] = useState('');
   const [selectedTopicId, setSelectedTopicId] = useState('');
@@ -84,138 +84,53 @@ function AIStudyBuddy() {
 
   const topicLabel = selectedTopic?.name || selectedSubject?.name || 'this';
 
-  // Kept available for future personality-aware responses.
-  const personality = useMemo(() => {
-    return localStorage.getItem('studybuddy-personality') || 'warm';
-  }, [messages.length]);
+  const log = useRef(null)
+  const options = useRef(null)
+  const [busy,setBusy] = useState(false)
+  const [error,setError] = useState('')
+  useEffect(()=>{
+    if(log.current) log.current.scrollTop=log.current.scrollHeight
+  },[messages,busy,error])
 
-  const addMessage = (role, text) => {
-    setMessages((current) => [...current, { role, text }]);
-  };
-
-  const sendMessage = () => {
-    if (!message.trim()) return;
-
-    const userMessage = message.trim();
-
-    addMessage('user', userMessage);
-    addMessage('ai', getResponse(userMessage));
-
-    setMessage('');
-  };
-
-  const getResponse = (text) => {
-    const lower = text.toLowerCase();
-
-    if (lower.includes('sql') || lower.includes('database')) {
-      return 'For SQL, try breaking the problem into SELECT, FROM, WHERE, GROUP BY, and HAVING. If you give me a query, I can help you understand it step by step.';
-    }
-
-    if (lower.includes('os') || lower.includes('operating system')) {
-      return 'For Operating Systems, focus on understanding the concepts first. Processes, threads, scheduling, synchronization, and memory management are good areas to review.';
-    }
-
-    if (lower.includes('automata')) {
-      return 'For Automata Theory, practice converting between regular expressions, NFAs, and DFAs. Drawing the state transitions usually makes the concepts much easier to remember.';
-    }
-
-    if (lower.includes('algorithm') || lower.includes('dsa')) {
-      return 'For algorithms, focus on the idea behind the algorithm, its time complexity, and then solve a few problems without looking at the solution.';
-    }
-
-    return "Let's break it down together. Tell me the subject, topic, or question you're struggling with and I'll help you work through it.";
-  };
-
-  const styleOpeners = {
-    'Very simple language':
-      `Okay, in the simplest words I can find: ${topicLabel} is really about one small idea, and everything else builds on top of it.`,
-    'Normal explanation':
-      `Here's a normal walkthrough of ${topicLabel}, covering the core idea and why it matters.`,
-    'University level':
-      `Let's go a bit deeper into ${topicLabel} the way it'd be framed in a lecture, with the formal definition first.`,
-    'Real-life analogy':
-      `Think of ${topicLabel} like something from everyday life — let me draw that comparison for you.`,
-    'Step-by-step':
-      `Let's go through ${topicLabel} step by step, in order, so nothing feels rushed.`,
-    'Coding example':
-      `Let's look at ${topicLabel} through a small code example you can trace line by line.`,
-    'Visual explanation':
-      `Picture this for ${topicLabel} — I'll describe it the way you'd sketch it on paper.`,
-    'Exam-answer style':
-      `Here's how you'd write ${topicLabel} up if it showed up as an exam question, structured for full marks.`,
-  };
-
-  const levelNotes = {
-    Beginner: "I'll keep this to the basics — no assumed background.",
-    Intermediate: "I'll assume you've seen the basics already.",
-    University: "I'll pitch this at the level your coursework expects.",
-    'Exam prep': "I'll keep this tight and exam-focused.",
-  };
-
-  const personalitySignoff = {
-    warm: "Take your time — I'm not going anywhere.",
-    witty: "Try not to fall asleep on me, deal?",
-    coach: "Let's keep the momentum going.",
-  };
-
-  const handleTeachMe = () => {
-    const opener =
-      styleOpeners[explainStyle] ||
-      `Let's go over ${topicLabel}.`;
-
-    addMessage('user', `Teach me ${topicLabel}.`);
-    addMessage(
-      'ai',
-      `${opener} ${levelNotes[level] || ''} Ask me to go slower, give an example, or quiz you whenever you're ready. ${
-        personalitySignoff[personality] || ''
-      }`
-    );
-  };
-
-  const handleFeynmanPrompt = () => {
-    addMessage(
-      'ai',
-      `Go on then — explain ${topicLabel} in your own words. Messy is fine, I'll tell you where the gaps are.`
-    );
-  };
-
-  const submitFeynmanDraft = () => {
-    if (!feynmanDraft.trim()) return;
-
-    addMessage('user', feynmanDraft.trim());
-    addMessage(
-      'ai',
-      `That's a solid start. A couple of things I'd tighten up: make sure you're explaining *why* it works, not just *what* it does — and try to fit it in fewer sentences. Want to try again, or should I show you a cleaner version?`
-    );
-
-    setFeynmanDraft('');
-  };
-
-  const handleTwoMinutes = () => {
-    addMessage(
-      'ai',
-      `No pressure, honestly. Two minutes on ${topicLabel} and you can walk away. Ready when you are.`
-    );
-  };
-
+  async function ask(text) {
+    if (!text.trim() || busy) return
+    if(options.current) options.current.open=false
+    const next=[...messages,{role:'user',text:text.trim()}]
+    setMessages(next)
+    setMessage('')
+    setBusy(true)
+    setError('')
+    try {
+      const response=await fetch('/api/chat',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          context:{subject:room?subject:selectedSubject?.name,topic:room?undefined:selectedTopic?.name,
+            mode,explainStyle,level,personality:localStorage.getItem('studybuddy-personality')},
+          messages:next.slice(1).slice(-12).map(m=>({role:m.role==='ai'?'assistant':'user',content:m.text.slice(0,6000)}))
+        })
+      })
+      const data=await response.json()
+      if(!response.ok || !data.answer) throw new Error(data.error || 'Could not reach Buddy.')
+      setMessages([...next,{role:'ai',text:data.answer}])
+    } catch(e) {
+      setError(e instanceof SyntaxError?'AI endpoint unavailable. Please try again later.':e.message)
+      setMessages(next.slice(0,-1))
+      setMessage(text)
+    } finally {setBusy(false)}
+  }
+  const sendMessage=()=>ask(message)
+  const handleTeachMe=()=>ask('Teach me '+topicLabel+' with an example.')
+  const handleTwoMinutes=()=>ask('Give me a two-minute lesson on '+topicLabel)
+  const handleFeynmanPrompt=()=>ask('Start a Feynman exercise about '+topicLabel)
+  function submitFeynmanDraft(){
+    if(busy || !feynmanDraft.trim()) return
+    ask('Check my explanation of '+topicLabel+': '+feynmanDraft)
+    setFeynmanDraft('')
+  }
   return (
-    <main className="page ai-page">
-
-      <div className="page-header">
-        <div>
-          <span className="page-eyebrow">YOUR STUDY COMPANION</span>
-          <h1>Buddy</h1>
-          <p>
-            Buddy already knows your context — no need to re-explain yourself.
-          </p>
-        </div>
-
-        <div className="ai-status">
-          <span />
-          Ready
-        </div>
-      </div>
-
+    <div className={room?'room-chat':'page ai-page'}>
+      {!room && <details ref={options} className="preferences">
+        <summary>Study settings · {selectedSubject?.name || 'Any subject'} · {level}</summary>
       {/* CONTEXT */}
       <section className="buddy-context-card">
 
@@ -388,6 +303,7 @@ function AIStudyBuddy() {
         </section>
       )}
 
+      </details>}
       <section className="ai-chat">
 
         <div className="ai-chat-header">
@@ -397,11 +313,11 @@ function AIStudyBuddy() {
 
           <div>
             <h2>StudyBuddy AI</h2>
-            <span>Here to help you learn</span>
+            <span>{room ? subject || room : 'Ask a question or try a practice problem'}</span>
           </div>
         </div>
 
-        <div className="ai-messages">
+        <div className="ai-messages" ref={log} role="log" tabIndex={0}>
 
           {messages.map((item, index) => (
             <div
@@ -425,14 +341,14 @@ function AIStudyBuddy() {
 
             </div>
           ))}
-
+          {busy && <p>Buddy is thinking…</p>}
+          {error && <p role="alert">{error}</p>}
         </div>
-
         <div className="ai-input-area">
 
           <input
             type="text"
-            placeholder="Ask me anything about your studies..."
+            disabled={busy} maxLength={6000} aria-label="Message Buddy" placeholder="Ask Buddy anything…"
             value={message}
             onChange={(event) => setMessage(event.target.value)}
             onKeyDown={(event) => {
@@ -442,7 +358,7 @@ function AIStudyBuddy() {
             }}
           />
 
-          <button onClick={sendMessage}>
+          <button aria-label="Send" disabled={busy} onClick={sendMessage}>
             <Send size={15} />
           </button>
 
@@ -450,7 +366,7 @@ function AIStudyBuddy() {
 
       </section>
 
-    </main>
+    </div>
   );
 }
 

@@ -1,0 +1,1 @@
+{"rewrites":[{"source":"/((?!api/|assets/|videos/).*)","destination":"/index.html"}]}
