@@ -313,7 +313,7 @@ function AIStudyBuddy({room,subject}) {
 
           <div>
             <h2>StudyBuddy AI</h2>
-            <span>{room ? subject || room : 'Ask a question or try a practice problem'}</span>
+            <span>Google Gemini · Keep private details out of chat.</span>
           </div>
         </div>
 
