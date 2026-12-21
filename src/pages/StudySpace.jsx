@@ -1,3 +1,6 @@
+import {Art,Pet} from '../components/World'
+import {totalTime} from '../data/studyRooms'
+import {useRef} from 'react'
 import RoomTools from '../components/RoomTools'
 import {
   ArrowLeft,
@@ -37,7 +40,24 @@ useEffect(() => {
   }
 }, [selectedSubjectId]);
   const [isRunning, setIsRunning] = useState(false);
-  const [seconds, setSeconds] = useState(25 * 60);
+  const [seconds, setSeconds] = useState(()=>Number(localStorage.getItem('studybuddy-focus-minutes')||25)*60);
+  const [earned,setEarned]=useState(()=>totalTime())
+  const [rest,setRest]=useState(false)
+  const [party,cheer]=useState(false)
+  const [reward,setReward]=useState('')
+  const deadline=useRef(0)
+  useEffect(()=>{
+    if(!party)return
+    const id=setTimeout(()=>cheer(false),2600)
+    return ()=>clearTimeout(id)
+  },[party])
+  useEffect(()=>{
+    if(!isRunning)return
+    const tick=()=>setSeconds(Math.max(0,Math.ceil((deadline.current-Date.now())/1000)))
+    const id=setInterval(tick,250)
+    return ()=>clearInterval(id)
+  },[isRunning])
+
   const [focusMinutes, setFocusMinutes] = useState(() => {
   const saved = localStorage.getItem('studybuddy-focus-minutes');
 
@@ -55,7 +75,8 @@ useEffect(() => {
 
 const [showRooms, setShowRooms] = useState(false);
 const [selectedRoom, setSelectedRoom] = useState(() => {
-  return localStorage.getItem('studybuddy-selected-room') || null;
+  const id=localStorage.getItem('studybuddy-selected-room')
+  return studyRooms.some(r=>r.id===id && (r.unlock||0)<=earned)?id:null
 });
 useEffect(() => {
   if (selectedRoom) {
@@ -95,13 +116,19 @@ const[newTask, setNewTask] = useState('');
 
   useEffect(() => {
   if (!isRunning || seconds !== 0) return;
-  if (!selectedSubjectId) return;
+  if(rest){
+    setIsRunning(false)
+    setRest(false)
+    setSeconds(focusMinutes*60)
+    setReward('')
+    return
+  }
 
   const savedSubjects = localStorage.getItem('studybuddy-subjects');
 
-  if (!savedSubjects) return;
 
-  const savedSubjectsArray = JSON.parse(savedSubjects);
+
+  const savedSubjectsArray = JSON.parse(savedSubjects||'[]');
 
   const updatedSubjects = savedSubjectsArray.map((subject) =>
     String(subject.id) === String(selectedSubjectId)
@@ -139,7 +166,14 @@ const[newTask, setNewTask] = useState('');
   );
 
   setIsRunning(false);
-}, [seconds, isRunning, selectedSubjectId, focusMinutes]);
+  setSeconds(300)
+  setRest(true)
+  cheer(true)
+  const updated=totalTime()
+  setEarned(updated)
+  const unlocked=studyRooms.filter(r=>r.unlock>updated-focusMinutes&&r.unlock<=updated)
+  setReward(unlocked.length?'Unlocked '+unlocked.map(r=>r.name).join(', '):'+'+focusMinutes+' garden minutes')
+}, [seconds, isRunning, selectedSubjectId, focusMinutes,rest]);
   const minutes = Math.floor(seconds / 60)
     .toString()
     .padStart(2, '0');
@@ -156,6 +190,7 @@ const[newTask, setNewTask] = useState('');
 
   const leaveRoom = () => {
     setSelectedRoom(null);
+    setIsRunning(false);setRest(false);setSeconds(focusMinutes*60);setReward('');
     setPendingRoomId(null);
     localStorage.removeItem('studybuddy-selected-room');
   };
@@ -266,6 +301,7 @@ const[newTask, setNewTask] = useState('');
           {studyRooms.map((room, index) => (
             <motion.button
               key={room.id}
+              disabled={room.unlock>earned}
               className={`room-card ${
                 pendingRoomId === room.id ? 'selected' : ''
               }`}
@@ -274,12 +310,12 @@ const[newTask, setNewTask] = useState('');
               onClick={() => setPendingRoomId(room.id)}
             >
 
-              <div
+              {room.unlock ? <Art index={room.art}/> : <div
                 className="room-card-image"
                 style={{
                   backgroundImage: `url(${room.image})`,
                 }}
-              />
+              />}
 
               <div className="room-card-overlay" />
 
@@ -299,7 +335,7 @@ const[newTask, setNewTask] = useState('');
                   )}
                 </span>
 
-                <p className="room-card-tags">{room.tags}</p>
+                <p className="room-card-tags">{room.unlock>earned?'Locked · '+(room.unlock-earned)+' more minutes':room.tags}</p>
 
               </div>
 
@@ -362,11 +398,7 @@ const[newTask, setNewTask] = useState('');
         }}
       />
 
-      <span className="video-coming-soon-badge">
-        {activeRoom?.video
-          ? `🎬 Couldn't find /videos/${activeRoom.id}.mp4 — check the filename`
-          : '🎬 Video for this room coming soon'}
-      </span>
+      {activeRoom?.unlock && <Art index={activeRoom.art}/>}
     </>
   )}
 
@@ -398,7 +430,7 @@ const[newTask, setNewTask] = useState('');
 
   {showRooms && (
     <div className="room-menu">
-{studyRooms.map((room) => (
+{studyRooms.filter(r=>!r.unlock||r.unlock<=earned).map((room) => (
   <button
     key={room.id}
     onClick={() => {
@@ -418,7 +450,7 @@ const[newTask, setNewTask] = useState('');
 
           <button
             className="icon-button"
-            onClick={() => setIsVideoMuted(!isVideoMuted)}
+            disabled={!activeRoom?.video} onClick={() => setIsVideoMuted(!isVideoMuted)}
             title={isVideoMuted ? 'Unmute' : 'Mute'}
           >
             {isVideoMuted ? (
@@ -463,7 +495,7 @@ const[newTask, setNewTask] = useState('');
                 FOCUS SESSION
               </span>
 
-              <h3>Pomodoro</h3>
+              <h3>{rest?'Break':'Pomodoro'}</h3>
             </div>
 
             <button
@@ -498,7 +530,7 @@ const[newTask, setNewTask] = useState('');
           </div>
 
           <div className="timer-mode">
-            Deep focus · {focusMinutes} min
+            {rest?'Five-minute rest':'Deep focus · '+focusMinutes+' min'}
           </div>
           {showPomodoroSettings && (
   <div className="pomodoro-settings">
@@ -511,7 +543,7 @@ const[newTask, setNewTask] = useState('');
       className={focusMinutes === minutes ? 'active' : ''}
       onClick={(event) => {
         event.stopPropagation();
-        setFocusMinutes(minutes);
+        setRest(false);setReward('');setFocusMinutes(minutes);
         setSeconds(minutes * 60);
         setIsRunning(false);
       }}
@@ -527,7 +559,7 @@ const[newTask, setNewTask] = useState('');
 
             <button
               className="timer-main-button"
-              onClick={() => setIsRunning(!isRunning)}
+              onClick={e=>{e.stopPropagation();if(!isRunning)deadline.current=Date.now()+seconds*1000;setIsRunning(!isRunning)}}
             >
               {isRunning ? (
                 <>
@@ -537,14 +569,16 @@ const[newTask, setNewTask] = useState('');
               ) : (
                 <>
                   <Play size={14} fill="currentColor" />
-                  Start
+                  {rest?'Rest':'Start'}
                 </>
               )}
             </button>
 
             <button
               className="timer-reset"
-              onClick={() => {
+              aria-label={rest?'Skip break':'Reset timer'}
+              onClick={e => {
+                e.stopPropagation();setRest(false);setReward('')
                 setSeconds(focusMinutes * 60);
                 setIsRunning(false);
               }}
@@ -561,6 +595,7 @@ const[newTask, setNewTask] = useState('');
             TASKS
         ================================= */}
 
+        {!showTasks && <button className="restore-list" onClick={()=>setShowTasks(true)}>Show tasks</button>}
         {showTasks && (
           <motion.div
             className={`floating-widget tasks-widget ${
@@ -606,6 +641,7 @@ const[newTask, setNewTask] = useState('');
       <button
         className={`task-check ${task.completed ? 'completed' : ''}`}
         onClick={() => {
+          if(!task.completed)cheer(true)
           setTasks((currentTasks) =>
             currentTasks.map((item) =>
               item.id === task.id
@@ -619,7 +655,7 @@ const[newTask, setNewTask] = useState('');
       </button>
 
       <span className={task.completed ? 'completed-task' : ''}>
-        {task.text}
+        {task.title||task.text}
       </span>
     </div>
   ))
@@ -639,7 +675,7 @@ const[newTask, setNewTask] = useState('');
           ...currentTasks,
           {
             id: Date.now(),
-            text: newTask.trim(),
+            title: newTask.trim(),subject:'General',priority:'Medium',
             completed: false,
           },
         ]);
@@ -660,7 +696,7 @@ const[newTask, setNewTask] = useState('');
         ...currentTasks,
         {
           id: Date.now(),
-          text: newTask.trim(),
+          title: newTask.trim(),subject:'General',priority:'Medium',
           completed: false,
         },
       ]);
@@ -680,6 +716,7 @@ const[newTask, setNewTask] = useState('');
             BOTTOM BAR
         ================================= */}
 
+        <div className="desk-pet"><Pet party={party} sleep={rest&&!party}/>{rest&&<button onClick={()=>{setRest(false);setReward('');setIsRunning(false);setSeconds(focusMinutes*60)}}>{reward} · Skip break</button>}</div>
         <RoomTools room={activeRoom?.name} subject={selectedSubject?.name}/>
       </div>
     </main>

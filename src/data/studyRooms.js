@@ -85,3 +85,16 @@ export const studyRooms = [
     video: '/videos/night-drive.mp4',
   },
 ];
+
+export const hiddenRooms = [
+  ['Petal Café','Blossoms by the river',25],
+  ['Coral Observatory','Under the waves',60],
+  ['Starlight Archives','Enchanted books',120],
+  ['Snowfall Cabin','A fireside retreat',300],
+  ['Paris at Dusk','A window over Paris',600],
+  ['Sky Island','Above the clouds',1200],
+].map(([name,tags,unlock],art)=>({id:'dream-'+art,name,tags,unlock,art,icon:'✦'}))
+studyRooms.push(...hiddenRooms)
+export function totalTime(sessions=JSON.parse(localStorage.getItem('studybuddy-sessions')||'[]')){
+  return sessions.reduce((sum,s)=>sum+Math.max(0,Number(s.durationMinutes)||0),0)
+}

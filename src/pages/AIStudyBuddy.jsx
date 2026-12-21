@@ -1,3 +1,4 @@
+import StudyKit from '../components/StudyKit'
 import { Bot, Send, Sparkles, User } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -304,6 +305,7 @@ function AIStudyBuddy({room,subject}) {
       )}
 
       </details>}
+      {!room && <StudyKit busy={busy} ask={ask} topic={topicLabel==='this'?'a topic of your choice':topicLabel}/>}
       <section className="ai-chat">
 
         <div className="ai-chat-header">

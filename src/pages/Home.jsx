@@ -1,3 +1,6 @@
+import {Recall} from '../components/Recall'
+import {Garden,usePeriod} from '../components/World'
+import {studyRooms,totalTime} from '../data/studyRooms'
 import useToday,{shift} from '../useToday'
 import {
   ArrowRight,
@@ -54,11 +57,19 @@ const SANCTUARY_TEASER_IMAGE =
   'https://images.unsplash.com/photo-1466781783364-36c955e42a7f?auto=format&fit=crop&w=1200&q=80';
 
 function Home() {
+  const period=usePeriod()
+  const name=localStorage.getItem('studybuddy-user-name')?.trim()
+  const last=studyRooms.find(r=>r.id===localStorage.getItem('studybuddy-selected-room'))
+  function surprise(){
+    const choices=studyRooms.filter(r=>r.id!==last?.id && (!r.unlock||r.unlock<=totalTime()))
+    localStorage.setItem('studybuddy-selected-room',choices[Math.floor(Math.random()*choices.length)].id)
+  }
   const today = new Date(useToday()+'T00:00')
   const monday = shift(today,-((today.getDay()+6)%7))
       const [twoMinuteMode, setTwoMinuteMode] = useState(false);
   const [timeLeft, setTimeLeft] = useState(120);
   const [starterFinished, setStarterFinished] = useState(false);
+  const [started,start]=useState(false)
   const[quickFocus, setQuickFocus] = useState(false);
   const[quickFocusFinished, setQuickFocusFinished] = useState(false);
   const [subjects, setSubjects] = useState([]);
@@ -100,13 +111,16 @@ useEffect(() => {
     (!twoMinuteMode && !quickFocus) ||
     starterFinished ||
     quickFocusFinished ||
-    (quickFocus && !selectedSubjectId)
+    (quickFocus && !started)
   ) {
     return;
   }
 
   if (timeLeft <= 0) {
     if (twoMinuteMode) {
+      const log=JSON.parse(localStorage.getItem('studybuddy-sessions')||'[]')
+      log.push({id:Date.now(),durationMinutes:2,completedAt:new Date().toISOString()})
+      localStorage.setItem('studybuddy-sessions',JSON.stringify(log));setSessions(log)
       setStarterFinished(true);
     }
 
@@ -125,7 +139,7 @@ useEffect(() => {
   return () => clearInterval(timer);
 }, [
   twoMinuteMode,
-  quickFocus,
+  quickFocus,started,
   timeLeft,
   starterFinished,
   quickFocusFinished,
@@ -143,8 +157,9 @@ useEffect(() => {
     setStarterFinished(false);
   };
  const startQuickFocus = () => {
+  setTimeLeft(600);
   setQuickFocusFinished(false);
-  setQuickFocus(true);
+  start(false);setQuickFocus(true);
 };
 const closeQuickFocus = () => {
   setQuickFocus(false);
@@ -233,7 +248,7 @@ setSessions([...sessions,newSession]);
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
           >
-            Find your focus.
+            {name?(period==='night'?'Still up':'Good '+period)+', '+name.slice(0,14)+(period==='night'?'?':'.'):'Find your focus.'}
             <br />
             <span>Learn with AI.</span>
           </motion.h1>
@@ -243,7 +258,7 @@ setSessions([...sessions,newSession]);
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
           >
-            Pick a cozy room, choose calming sounds and start a focus timer.
+            {last?last.name+' is waiting. '+tasks.filter(t=>!t.completed).length+' tasks left.':'Choose a cozy room, mix sounds and start a focus timer.'}
             <br />
             Ask Buddy to explain a tricky topic or quiz you as you go.
           </motion.p>
@@ -256,10 +271,11 @@ setSessions([...sessions,newSession]);
           >
             <Link to="/study-space" className="hero-primary">
               <Play size={14} fill="currentColor" />
-              Choose a room
+              {last?'Continue studying':'Choose a room'}
             </Link>
 
             <Link to="/ai-buddy" className="hero-secondary"><Brain size={16}/> Ask AI Buddy</Link>
+            <Link className="hero-secondary" onClick={surprise} to="/study-space"><Sparkles size={15}/>Surprise me</Link>
             <button className="hero-secondary" onClick={startQuickFocus}>
               <Timer size={14} />
               Quick focus
@@ -277,7 +293,8 @@ setSessions([...sessions,newSession]);
       </section>
 
 
-      {/* STARTING POINT */}
+      <Recall/>
+      <Garden minutes={totalTime(sessions)} compact/>
 
       <section className="home-section starting-section">
 
@@ -498,7 +515,7 @@ setSessions([...sessions,newSession]);
             <h2>Where will you study?</h2>
           </div>
 
-          <Link to="/study-space" className="quiet-link">
+          <Link to="/study-space" onClick={()=>localStorage.removeItem('studybuddy-selected-room')} className="quiet-link">
             Explore worlds <ArrowRight size={13} />
           </Link>
 
@@ -537,7 +554,7 @@ setSessions([...sessions,newSession]);
                     <p>{world.description}</p>
                   </div>
 
-                  <Link to="/study-space" className="world-enter">
+                  <Link to="/study-space" onClick={()=>localStorage.setItem('studybuddy-selected-room',studyRooms[index].id)} className="world-enter">
                     <ArrowRight size={16} />
                   </Link>
 
@@ -661,7 +678,7 @@ setSessions([...sessions,newSession]);
   onChange={(e) => setSelectedSubjectId(e.target.value)}
   className="focus-subject-select"
 >
-  <option value="">Choose a subject</option>
+  <option value="">General focus</option>
 
   {subjects.map((subject) => (
     <option
@@ -683,21 +700,7 @@ setSessions([...sessions,newSession]);
             {formatTime(timeLeft)}
           </div>
 
-          {!selectedSubjectId ? (
-  <span className="focus-hint">
-    Choose a subject to begin.
-  </span>
-) : (
-  <button
-    className="focus-continue"
-    onClick={() => {
-      setTimeLeft(600);
-      setQuickFocusFinished(false);
-    }}
-  >
-    Start 10 minutes
-  </button>
-)}
+          {!started && <button className="focus-continue" onClick={()=>start(true)}>Start 10 minutes</button>}
         </>
       ) : (
         <>

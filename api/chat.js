@@ -35,7 +35,11 @@ export default async function chat(req,res) {
       body:JSON.stringify({
         systemInstruction:{parts:[{text:'You are StudyBuddy, a patient tutor. Answer in the learner’s language. Use plain text, concise steps and concrete examples. For Feynman practice identify specific gaps. For quizzes ask one question at a time and wait for the answer. Apply study preferences when relevant.'}]},
         contents,
-        generationConfig:{maxOutputTokens:2048}
+        generationConfig:{maxOutputTokens:2048,...(req.body.deck===true?{
+          responseMimeType:'application/json',
+          responseSchema:{type:'ARRAY',items:{type:'OBJECT',required:['front','back'],
+            properties:{front:{type:'STRING'},back:{type:'STRING'}}}}
+        }:{})}
       })
     })
     const data = await response.json().catch(()=>({}))

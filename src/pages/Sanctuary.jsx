@@ -1,3 +1,4 @@
+import {Garden} from '../components/World'
 import {
   Cloud,
   Coffee,
@@ -199,6 +200,7 @@ function Sanctuary() {
       </div>
 
       {/* MOOD PICKER */}
+      <Garden/>
       <section className="mood-section">
 
         <div className="section-heading">
