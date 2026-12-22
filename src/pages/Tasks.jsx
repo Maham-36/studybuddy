@@ -1,48 +1,21 @@
+import {Pet} from '../components/World'
 import { Check, Plus, Search, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useEffect } from 'react';
 function Tasks() {
-  const defaultTasks = [
-  {
-    id: 1,
-    title: 'Review normalization',
-    subject: 'Advanced DBMS',
-    priority: 'High',
-    completed: false,
-  },
-  {
-    id: 2,
-    title: 'Practice SQL queries',
-    subject: 'Advanced DBMS',
-    priority: 'Medium',
-    completed: false,
-  },
-  {
-    id: 3,
-    title: 'Read OS chapter 4',
-    subject: 'Operating Systems',
-    priority: 'High',
-    completed: false,
-  },
-  {
-    id: 4,
-    title: 'Practice DFA questions',
-    subject: 'Theory of Automata',
-    priority: 'Low',
-    completed: true,
-  },
-];
-
+  const [cheer,celebrate]=useState(false)
 const [tasks, setTasks] = useState(() => {
   const savedTasks = localStorage.getItem('studybuddy-tasks');
 
-  return savedTasks ? JSON.parse(savedTasks) : defaultTasks;
+  return savedTasks ? JSON.parse(savedTasks).map(t=>({priority:'Medium',subject:'General',...t,title:t.title||t.text||''})) : [];
 });
 
   const [newTask, setNewTask] = useState('');
   const [search, setSearch] = useState('');
 
+  useEffect(()=>{if(cheer){const id=setTimeout(()=>celebrate(false),2400);return ()=>clearTimeout(id)}},[cheer])
   const toggleTask = (id) => {
+    if(!tasks.find(t=>t.id===id)?.completed)celebrate(true)
     setTasks((current) =>
       current.map((task) =>
         task.id === id
@@ -82,7 +55,7 @@ useEffect(() => {
   const completed = tasks.filter((task) => task.completed).length;
 
   return (
-    <main className="page tasks-page">
+    <main className="page tasks-page">{cheer&&<div className="task-pet"><Pet party/></div>}
       <div className="page-header">
         <div>
           <span className="page-eyebrow">YOUR WORKSPACE</span>

@@ -1,8 +1,9 @@
+import {usePeriod} from '../components/World'
 import Sidebar from '../components/navigation/Sidebar';
 
 function MainLayout({ children }) {
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-period={usePeriod()}>
       <Sidebar />
 
       <div className="main-area">
