@@ -10,7 +10,7 @@ Create a key in https://aistudio.google.com/apikey for an eligible free-tier pro
 
 ## Study worlds
 
-The eight video rooms stay available. Six illustrated rooms open at 25, 60, 120, 300, 600 and 1,200 total focus minutes. Completed sessions, including unspecialized focus, are recorded in local time. The garden, companion, daily theme, saved sound mixes, due review prompts and task list use this browser's local storage. The mixer synthesizes sound in Web Audio and starts only after user interaction. Use Sanctuary to adopt a cat.
+The eight video rooms stay available. Six illustrated rooms open at 25, 60, 120, 300, 600 and 1,200 total focus minutes. Completed sessions, including unspecialized focus, are recorded in local time. The garden, companion, daily theme, saved sound mixes, due review prompts and task list use this browser's local storage. The mixer combines seven recordings (see public/sounds/credits.txt) with synthesized piano and brown noise in Web Audio and starts only after user interaction. Use Sanctuary to adopt a cat.
 
 AI Buddy → Study tools accepts pasted notes or a text-based PDF under 15 MB. PDF.js extracts text locally. Review the text before submission. A request includes at most the first 5,100 source characters. Flashcards and quizzes support self-assessment. Questions marked for review return on the homepage after ten minutes. The exam planner uses the date, available daily minutes and saved weak points. Scanned pages require separate OCR.
 

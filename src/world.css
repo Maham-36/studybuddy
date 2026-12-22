@@ -79,3 +79,82 @@
 .home-page .section-heading{display:block}
 .home-page .section-heading h2{font-size:clamp(24px,3vw,36px);text-transform:none;letter-spacing:normal;margin-top:7px}
 @media(max-width:375px){.home-hero{min-height:585px}.home-hero h1{font-size:30px}}
+
+.room-tools .channel{display:grid;grid-template-columns:92px 1fr 38px;align-items:center;gap:6px}
+.room-tools .channel button:not(.ai-input-area button){padding:7px 4px;font-size:13px;justify-content:center;background:#503b67}
+.channel input[type=range]{width:100%;max-width:none;cursor:pointer}
+.channel output,.sound-box small,.sound-box a{font-size:12px;color:#ffe2c5}
+.channel output{text-align:right}
+.light-theme .app-shell{
+ color-scheme:light;--bg-main:#f3e9e4;--bg-secondary:#fff7ee;--bg-card:#fff9f2;--bg-card-hover:#eadbea;
+ --text-primary:#301f39;--text-secondary:#49384c;--text-muted:#5b475e;--text-faint:#655063;
+ --accent-lilac:#694187;--accent-pink:#96375d;--accent-warm:#834118;--accent-sage:#245e54;
+ --border-soft:#cdbccc;--border-hover:#835a87;--bg-elevated:#fff7f0;
+ color:var(--text-primary);background:radial-gradient(ellipse at 84% 0%,#ffddc6,transparent 55%),linear-gradient(135deg,#eee2f4,#f8eee7 55%,#e4eee5);background-attachment:fixed
+}
+.light-theme :is(.home-hero,.study-space,.breathing-card,.sanctuary-teaser,.world-card,.starting-option,.room-card,.patch,.kit article,.review-link,.mix-presets){
+ color-scheme:dark;--text-primary:#fff6eb;--text-secondary:#f8ebf5;--text-muted:#ebdbee;--text-faint:#dfcfe4;--accent-lilac:#e2cbff;--accent-pink:#ffaacb;--accent-sage:#abebd8;--bg-card:#392e44;--bg-card-hover:#4c395b;--bg-secondary:#251c31;--border-soft:#ffffff38;color:#fff6eb
+}
+.light-theme :is(.floating-sidebar,.more-links,.ai-page .ai-chat,.kit summary,.kit input,.kit textarea,.calendar-top input,.calendar-page details button,.preferences select,.focus-modal,.focus-subject-select){background:#fff8f1;color:#392841;border-color:#cebbcd}
+.light-theme .floating-sidebar{box-shadow:0 10px 35px #6545691a}
+.light-theme .floating-nav-item svg,.light-theme .sidebar-brand,.light-theme .mini-profile strong,.light-theme .settings-label,.light-theme .settings-field-label,.light-theme .kit summary,.light-theme .page-eyebrow{color:#633575}
+.light-theme .floating-nav-item:hover{background:#ecd9ec;color:#472653}
+.light-theme .floating-nav-item.active,.light-theme .floating-nav-item.active svg,.light-theme .calendar-day.active :is(span,strong){background:#684587;color:#fff8ef}
+.light-theme .mini-profile small,.light-theme .kit>p,.light-theme .kit>small{color:#584064}
+.light-theme .toggle{background:#dfd1dc;border-color:#967e99}
+.light-theme .toggle.on{background:#694187}
+.light-theme .toggle.on span{background:#fff7ed}
+.light-theme .user-message .message-bubble,.light-theme .buddy-chip.selected,.light-theme .buddy-mode-tabs button.active,.light-theme .personality-option.selected{background:#eadcf6;color:#4c295b;border-color:#a284b5}
+.light-theme .ai-page .ai-chat :is(.message-avatar,.ai-avatar,.ai-chat-header span){color:#694187}
+.light-theme .ai-page .ai-input-area input,.light-theme .ai-page .message-bubble{background:#f5eaf1;color:#35203d}
+.light-theme .ai-page .user-message .message-bubble{background:#e9def9}
+.light-theme .kit article input{color:#34273d}
+.light-theme :is(.priority,.task-check,.progress-stat-icon,.setting-icon,.calendar-arrows button,.mood-card,.mood-description,.buddy-chip,.buddy-mode-tabs button){color:#51365e}
+.light-theme .calendar-top input{border-color:#907b96}
+.light-theme .calendar-day.active{background:#684587}
+.light-theme .home-hero-overlay{background:linear-gradient(90deg,#201128f0,#29152b99 65%,#26102422),linear-gradient(transparent,#190f23b0)}
+.light-theme .room-card-status,.light-theme .room-card-tags{color:#fff7eb}
+.light-theme input::placeholder,.light-theme textarea::placeholder{opacity:1;color:var(--text-faint)}
+.light-theme .settings-page :is(.setting-info p,.personality-option small){font-size:13px;color:#5b435d}
+.light-theme .settings-page :is(.setting-info h3,.personality-option strong){font-size:15px;color:#33233a}
+.light-theme .room-tools .ai-chat{color-scheme:dark}
+
+.desk-pet{align-items:start;pointer-events:none}
+.desk-pet>button{pointer-events:auto}
+.desk-pet button.room-pet{position:relative;width:155px;height:110px;padding:0;border:0;background:none;filter:drop-shadow(0 4px 6px #25102c55);text-align:left}
+.room-pet .kitten{position:absolute;bottom:0;left:0;width:112px;overflow:visible}
+.cat-tail,.cat-head,.cat-paw{transform-box:fill-box;transform-origin:center bottom}
+.room-pet .cat-tail{animation:swish 2.6s ease-in-out infinite}
+.room-pet.playing .cat-paw{animation:bat 2.2s ease-in-out infinite}
+.room-pet.playing .cat-head{animation:follow 2.2s ease-in-out infinite}
+.yarn{position:absolute;width:34px;left:76px;bottom:1px;animation:roll 2.2s ease-in-out infinite}
+.pet-book{position:absolute;width:74px;bottom:0;left:15px}
+.reading .cat-head{animation:readBook 3.6s ease-in-out infinite}
+.firefly,.pet-hearts{position:absolute;color:#fff39e;font-size:22px;top:0;left:50%;text-shadow:0 0 12px #ffba36}
+.firefly{animation:flutter 4s ease-in-out infinite}
+.watching .cat-head{animation:follow 4s ease-in-out infinite}
+.pet-hearts{left:20%;color:#ffccd9;animation:floatHearts 2s ease-out infinite}
+.sleeping .kitten{transform-origin:center bottom;animation:nap 3s ease-in-out infinite}
+.sleeping .cat-tail{animation:none;transform:rotate(-55deg)}
+.sleeping .cat-head{transform:translateY(12px) rotate(-12deg)}
+@keyframes swish{50%{transform:rotate(18deg)}}
+@keyframes bat{0%,100%{transform:translate(11px,-6px) rotate(-20deg)}30%,80%{transform:translate(0,0)}}
+@keyframes follow{0%,100%{transform:rotate(-6deg)}50%{transform:translateX(5px) rotate(10deg)}}
+@keyframes roll{0%,100%{transform:translateX(0) rotate(0)}50%{transform:translateX(43px) rotate(158deg)}}
+@keyframes readBook{0%,100%{transform:translate(-3px,3px) rotate(-6deg)}50%{transform:translate(3px,7px) rotate(6deg)}}
+@keyframes flutter{0%,100%{transform:translate(-75px,0)}50%{transform:translate(42px,15px) scale(.7)}}
+@keyframes floatHearts{to{opacity:0;transform:translateY(-32px)}}
+@keyframes nap{0%,100%{transform:scale(1.08,.75)}50%{transform:scale(1.08,.81)}}
+@media(max-width:800px){.desk-pet button.room-pet{transform:scale(.78);transform-origin:left bottom}.desk-pet{bottom:66px}}
+@media(max-height:720px){.desk-pet button.room-pet{transform:scale(.64);transform-origin:left bottom;height:65px}}
+@media(prefers-reduced-motion:reduce){.room-pet *{animation:none!important}}
+.room-tools .sound-box{justify-content:flex-start;overscroll-behavior:contain}
+.sound-box>*{flex-shrink:0}
+.light-theme :is(.save-subject-btn,.room-enter-confirm,.focus-continue,.buddy-feynman-input button,.calendar-event-form button){background:#694187;color:#fff8ee}
+.light-theme :is(.task-summary strong,.sanctuary-log-mood,.mood-card.selected svg,.subject-pick-code,.task-check-large,.chart-value,.subject-pick-progress){color:#65336c}
+.light-theme .study-world :is(.timer-mode,.widget-eyebrow,.empty-task-state,.task-check){color:#e6d7ee}
+.light-theme .room-menu button{color:#fff3ea}
+.light-theme .room-card-selected-badge{background:#fff0cd;color:#3d2745}
+.light-theme .settings-page .settings-label{font-size:12px}
+.light-theme .settings-page .toggle{flex-shrink:0}
+.light-theme .kit button:disabled{opacity:.75}

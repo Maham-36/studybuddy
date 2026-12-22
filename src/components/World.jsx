@@ -27,14 +27,14 @@ export function Pet({sleep=false,party=false,name=localStorage.getItem('studybud
   return <svg role="img" aria-label={name+(sleep?' sleeping':party?' celebrating':'')} className={'kitten '+(party?'party':'')} viewBox="0 0 120 96">
     <ellipse cx="58" cy="87" rx="49" ry="6" fill="#170b2744"/>
     <g stroke="#452940" strokeWidth="3" strokeLinejoin="round" fill={coats[name]}>
-      <path d="M80 78 Q117 87 108 50 Q98 39 97 54 Q103 69 77 65Z"/>
+      <path className="cat-tail" d="M80 78 Q117 87 108 50 Q98 39 97 54 Q103 69 77 65Z"/>
       <rect x="30" y="47" width="57" height="40" rx="19"/>
-      <path d="M20 41 L22 10 Q24 5 43 20 Q58 15 71 20 Q90 5 92 11 L95 41 C100 82 13 82 20 41Z"/>
+      <g className="cat-head"><path d="M20 41 L22 10 Q24 5 43 20 Q58 15 71 20 Q90 5 92 11 L95 41 C100 82 13 82 20 41Z"/>
       <path fill="#ff95a5" stroke="none" d="M27 30L28 17 38 24ZM77 24L86 17 87 30Z"/>
       <path strokeLinecap="round" fill="none" d="M51 51Q55 55 58 50Q61 55 65 51M55 47H61"/>
       {sleep?<path fill="none" d="M34 42q5 6 10 0M70 42q5 6 10 0"/>:<g className="blink" fill="#392437"><circle cx="39" cy="41" r="3"/><circle cx="76" cy="41" r="3"/></g>}
       <path stroke="#f28a91" strokeWidth="5" d="M29 50h9M78 50h9"/>
-      <ellipse cx="42" cy="82" rx="11" ry="6"/><ellipse cx="72" cy="82" rx="11" ry="6"/>
+      </g><ellipse cx="42" cy="82" rx="11" ry="6"/><ellipse className="cat-paw" cx="72" cy="82" rx="11" ry="6"/>
     </g>
     <text x="92" y="22" fill="#ffe2a2" fontSize="19">{sleep?'zZ':party?'✦':'♡'}</text>
   </svg>

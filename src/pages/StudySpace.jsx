@@ -1,4 +1,5 @@
-import {Art,Pet} from '../components/World'
+import RoomPet from '../components/RoomPet'
+import {Art} from '../components/World'
 import {totalTime} from '../data/studyRooms'
 import {useRef} from 'react'
 import RoomTools from '../components/RoomTools'
@@ -716,7 +717,7 @@ const[newTask, setNewTask] = useState('');
             BOTTOM BAR
         ================================= */}
 
-        <div className="desk-pet"><Pet party={party} sleep={rest&&!party}/>{rest&&<button onClick={()=>{setRest(false);setReward('');setIsRunning(false);setSeconds(focusMinutes*60)}}>{reward} · Skip break</button>}</div>
+        <div className="desk-pet"><RoomPet party={party} rest={rest} running={isRunning}/>{rest&&<button onClick={()=>{setRest(false);setReward('');setIsRunning(false);setSeconds(focusMinutes*60)}}>{reward} · Skip break</button>}</div>
         <RoomTools room={activeRoom?.name} subject={selectedSubject?.name}/>
       </div>
     </main>
